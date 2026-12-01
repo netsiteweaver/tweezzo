@@ -354,7 +354,13 @@ class Users extends MY_Controller {
                 $_SESSION['department_name'] 	= $user->department;
                 $_SESSION['photo'] 	= $user->photo;
 
-                echo json_encode(array("result"=>true,"greeting"=>$greeting,"expired_url"=>(isset($_SESSION['expired_url'])?$_SESSION['expired_url']:false),"landing_page"=>$user->landing_page));
+                $expired_url = isset($_SESSION['expired_url']) ? $_SESSION['expired_url'] : false;
+                unset($_SESSION['expired_url']); // use it once
+                // Never send someone back to a background endpoint (e.g. tasks/taskPoll) remembered by an older version
+                if ($expired_url && preg_match('#(^ajax/|poll\b|Poll\b)#', $expired_url)) {
+                    $expired_url = false;
+                }
+                echo json_encode(array("result"=>true,"greeting"=>$greeting,"expired_url"=>$expired_url,"landing_page"=>$user->landing_page));
             }elseif($user->status==2){
                 echo json_encode(array("result"=>false,"reason"=>"We are sorry, but your account is currently inactive."));
             }elseif($user->status==99){

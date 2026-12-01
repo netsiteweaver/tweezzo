@@ -69,8 +69,12 @@ class Auth extends CI_Controller {
 							"result"=>false,
 							"reason"=>"login"));
 						exit;
-					}else{
-						$_SESSION['expired_url'] = $s1. ((!empty($s2))?"/".$s2.((!empty($s3))?"/".$s3:""):"");
+					}elseif($this->input->method() === 'get' && !$this->input->is_ajax_request()){
+						// Remember the page (with its query string) to return to after login.
+						// Background requests (polls, AJAX, form posts) are not pages and must not be remembered.
+						$path = $s1. ((!empty($s2))?"/".$s2.((!empty($s3))?"/".$s3:""):"");
+						$qs = (string) $this->input->server('QUERY_STRING');
+						$_SESSION['expired_url'] = $path . ($qs !== '' ? '?' . $qs : '');
 					}
 					redirect( base_url("users/signin") );
 				}
