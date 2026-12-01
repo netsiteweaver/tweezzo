@@ -259,14 +259,15 @@ class Tasks_model extends CI_Model{
         return $this->db->get()->result();
     }
 
-    public function fetchSingle($uuid){
+    public function fetchSingle($uuid, $include_closed = false){
         $this->db->select('t.*, c.customer_id, c.company_name, c.full_name, p.id project_id, p.name project_name, p.code project_code, s.name sprint_name, s.code sprint_code');
         $this->db->from('tasks t');
         $this->db->join('sprints s','s.id=t.sprint_id','left');
         $this->db->join('projects p','p.id=s.project_id','left');
         $this->db->join('customers c','c.customer_id=p.customer_id','left');
         $this->db->where('t.uuid',$uuid);
-        $this->db->where(['t.status'=>'1','t.closed'=>'0']);
+        $this->db->where('t.status','1');
+        if (!$include_closed) $this->db->where('t.closed','0');
         $task = $this->db->get()->row();
         if(empty($task)) return [];
         if (!function_exists('task_ref')) {

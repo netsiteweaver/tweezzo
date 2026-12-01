@@ -120,6 +120,15 @@ class Tasks extends MY_Controller {
 
         $task_uuid = $this->input->get("task_uuid");
         $this->data['task'] = $this->Tasks_model->fetchSIngle($task_uuid);
+        if (empty($this->data['task'])) {
+            $closed = $this->Tasks_model->fetchSingle($task_uuid, true);
+            if (!empty($closed)) {
+                flashInfo("Task " . $closed->task_ref . " is closed. Reopen it to edit.");
+                redirect(base_url("tasks/view?task_uuid=" . urlencode($task_uuid)));
+            }
+            flashDanger("Task not found. It may have been deleted.");
+            redirect(base_url("tasks/listing"));
+        }
 
         $this->data['task_poll_snapshot'] = $this->Tasks_model->getAdminTaskPollSnapshot($task_uuid);
 
@@ -158,7 +167,11 @@ class Tasks extends MY_Controller {
         if(!isAuthorised(get_class(),"view")) return false;
 
         $task_uuid = $this->input->get("task_uuid");
-        $this->data['task'] = $this->Tasks_model->fetchSIngle($task_uuid);
+        $this->data['task'] = $this->Tasks_model->fetchSIngle($task_uuid, true); // closed tasks can be viewed
+        if (empty($this->data['task'])) {
+            flashDanger("Task not found. It may have been deleted.");
+            redirect(base_url("tasks/listing"));
+        }
 
         $this->data['task_poll_snapshot'] = $this->Tasks_model->getAdminTaskPollSnapshot($task_uuid);
 

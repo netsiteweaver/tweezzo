@@ -34,6 +34,11 @@ $task_poll_json = (!empty($task_poll_snapshot) && is_array($task_poll_snapshot))
 				<h3 class='card-title'>Task Information</h3>
 			</div>
 			<div class="card-body">
+				<?php if (isset($task->closed) && (string) $task->closed === '1'): ?>
+				<div class="alert alert-secondary py-2">
+					<i class="fa fa-lock mr-1"></i> This task is <b>closed</b><?php echo !empty($task->mark_closed_on) ? ' since ' . htmlspecialchars(date('d M Y', strtotime($task->mark_closed_on))) : ''; ?>. Reopen it from the task list (With Selected &rarr; Reopen) to make changes.
+				</div>
+				<?php endif; ?>
 				<div class="form-group">
 					<label for="">Customer</label>
 					<select class="form-control " name="customer_id"  disabled>
