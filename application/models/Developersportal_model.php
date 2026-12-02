@@ -385,6 +385,12 @@ class Developersportal_model extends CI_Model{
                         c.customer_id = p.customer_id
                     WHERE
                         tu.user_id ={$developer_id}
+                    AND
+                        p.active = 1
+                    AND
+                        s.status = 1 AND s.active = 1
+                    AND
+                        t.status = 1 AND t.closed = 0
                     AND 
                         c.status = 1
                     AND 
